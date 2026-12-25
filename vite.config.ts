@@ -29,25 +29,15 @@ export default defineConfig({
     sourcemap: false,
     rollupOptions: {
       output: {
-        manualChunks: {
-          react: ['react', 'react-dom'],
-          motion: ['motion'],
-          radix: [
-            '@radix-ui/react-dialog',
-            '@radix-ui/react-popover',
-            '@radix-ui/react-tabs',
-            '@radix-ui/react-tooltip',
-            '@radix-ui/react-dropdown-menu',
-            '@radix-ui/react-slider',
-            '@radix-ui/react-select',
-          ],
-          charts: ['recharts'],
-          ui: [
-            'lucide-react',
-            'class-variance-authority',
-            'clsx',
-            'tailwind-merge',
-          ],
+        // rolldown（vite 8）仅接受函数形式 manualChunks（对象形式会报 manualChunks is not a function）
+        manualChunks(id: string) {
+          if (!id.includes('/node_modules/')) return undefined;
+          if (/(?:^|\/)node_modules\/(?:react|react-dom|scheduler)\//.test(id)) return 'react';
+          if (/(?:^|\/)node_modules\/(?:motion|framer-motion)\//.test(id)) return 'motion';
+          if (/(?:^|\/)node_modules\/@radix-ui\//.test(id)) return 'radix';
+          if (/(?:^|\/)node_modules\/(?:recharts|victory-vendor|d3-[a-z-]+|internmap|delaunator|robust-predicates|decimal\.js-light)\//.test(id)) return 'charts';
+          if (/(?:^|\/)node_modules\/(?:lucide-react|class-variance-authority|clsx|tailwind-merge)\//.test(id)) return 'ui';
+          return undefined;
         },
       },
     },
